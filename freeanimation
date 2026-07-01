@@ -1,0 +1,52 @@
+local MyCustomMix = {
+    idle     = {10921034824, 10921036806},   -- Astronauta
+    walk     = {83842218823011},              -- Adidas Aura
+    run      = {82598234841035},              -- Adidas Community
+    jump     = {10921322186},                 -- Vampiro
+    fall     = {10921321317},                 -- Vampiro
+    climb    = {88763136693023},              -- Adidas Community
+    swim     = {10921108971},                 -- Idoso
+    swimidle = {616012453},                   -- Levitação
+}
+
+local function ApplyMixToCharacter(character)
+    local humanoid = character:WaitForChild("Humanoid")
+    local animate = character:WaitForChild("Animate")
+
+    for animKey, ids in pairs(MyCustomMix) do
+        local folder = animate:FindFirstChild(animKey)
+        if folder then
+            local count = 1
+            for _, child in ipairs(folder:GetChildren()) do
+                if child:IsA("Animation") then
+                    if ids[count] then
+                        child.AnimationId = "rbxassetid://" .. ids[count]
+                        count = count + 1
+                    end
+                end
+            end
+
+            while count <= #ids do
+                local newAnim = Instance.new("Animation")
+                newAnim.Name = "Animation" .. count
+                newAnim.AnimationId = "rbxassetid://" .. ids[count]
+                newAnim.Parent = folder
+                count = count + 1
+            end
+        end
+    end
+
+    humanoid:SetStateEnabled(Enum.HumanoidStateType.Running, false)
+    humanoid:SetStateEnabled(Enum.HumanoidStateType.Running, true)
+end
+
+local player = game.Players.LocalPlayer
+
+if player.Character then
+    ApplyMixToCharacter(player.Character)
+end
+
+player.CharacterAdded:Connect(function(character)
+    task.wait(0.5)
+    ApplyMixToCharacter(character)
+end)
